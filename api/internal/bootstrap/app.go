@@ -1,0 +1,59 @@
+// Package bootstrap provides the App struct which holds the application's
+// configuration, database connection, and router.
+package bootstrap
+
+import (
+	"github.com/gin-gonic/gin"
+
+	"github.com/aleodoni/fincontrol/api/internal/config"
+	"github.com/aleodoni/fincontrol/api/internal/middleware"
+	"github.com/aleodoni/fincontrol/api/internal/router"
+)
+
+// App holds the application's top-level dependencies.
+type App struct {
+	Config *config.Config
+	Router *gin.Engine
+}
+
+// NewApp initializes and wires the application, connecting to the database,
+// building all repositories, use cases, handlers, and the HTTP router.
+func NewApp() *App {
+	cfg := config.LoadConfig()
+
+	// if err := database.RunMigrations(cfg); err != nil {
+	// 	log.Fatal(err)
+	// }
+
+	// if cfg.AppEnv == "staging" || cfg.AppEnv == "production" {
+	// 	if err := database.RunFDW(cfg); err != nil {
+	// 		log.Println("FDW warning:", err)
+	// 	}
+	// }
+
+	// pgxPool, err := database.ConnectPGX(cfg)
+	// if err != nil {
+	// 	log.Fatal(err)
+	// }
+
+	// if cfg.AppEnv == "development" || cfg.AppEnv == "staging" {
+	// 	if err := database.RunSeed(pgxPool); err != nil {
+	// 		log.Fatal(err)
+	// 	}
+	// }
+
+	// bus := event.NewBus()
+	jwtMiddleware := middleware.NewJWTMiddleware(cfg)
+
+	// repos := buildRepositories(pgxPool)
+	// useCases := buildUseCases(repos, bus)
+	// handlers := buildHandlers(useCases, repos, bus, jwtMiddleware)
+	handlers := buildHandlers(jwtMiddleware)
+
+	r := router.SetupRouter(cfg, jwtMiddleware, handlers)
+
+	return &App{
+		Config: cfg,
+		Router: r,
+	}
+}
