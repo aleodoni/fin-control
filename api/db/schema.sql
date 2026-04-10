@@ -10,6 +10,7 @@ CREATE TABLE users (
   CONSTRAINT user_email_unique UNIQUE(email),
   CONSTRAINT user_username_unique UNIQUE(username)
 );
+
 CREATE TABLE credentials (
   id varchar PRIMARY KEY NOT NULL,
   active boolean DEFAULT false NOT NULL,
