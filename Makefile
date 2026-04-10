@@ -22,7 +22,18 @@ endef
 # ============================================================
 # APP
 # ============================================================
-
 .PHONY: dev
 dev:
 	cd api && air
+
+# ============================================================
+# DB
+# ============================================================
+.PHONY: migrate-create
+migrate-create:
+	@echo "→ Creating migration: $(name)"
+	migrate create -ext sql -dir api/db/migrations -seq $(name)
+
+.PHONY: generate
+generate:
+	cd api && sqlc generate -f db/sqlc.yaml

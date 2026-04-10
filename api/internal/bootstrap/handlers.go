@@ -5,6 +5,6 @@ import (
 	"github.com/aleodoni/fincontrol/api/internal/router"
 )
 
-func buildHandlers(jwtMiddleware *middleware.JWTMiddleware) *router.Handlers {
+func buildHandlers(repos *repositories, jwtMiddleware *middleware.JWTMiddleware) *router.Handlers {
 	return &router.Handlers{}
 }

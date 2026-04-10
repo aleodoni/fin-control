@@ -3,9 +3,12 @@
 package bootstrap
 
 import (
+	"log"
+
 	"github.com/gin-gonic/gin"
 
 	"github.com/aleodoni/fincontrol/api/internal/config"
+	"github.com/aleodoni/fincontrol/api/internal/database"
 	"github.com/aleodoni/fincontrol/api/internal/middleware"
 	"github.com/aleodoni/fincontrol/api/internal/router"
 )
@@ -31,10 +34,10 @@ func NewApp() *App {
 	// 	}
 	// }
 
-	// pgxPool, err := database.ConnectPGX(cfg)
-	// if err != nil {
-	// 	log.Fatal(err)
-	// }
+	pgxPool, err := database.ConnectPGX(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	// if cfg.AppEnv == "development" || cfg.AppEnv == "staging" {
 	// 	if err := database.RunSeed(pgxPool); err != nil {
@@ -45,10 +48,10 @@ func NewApp() *App {
 	// bus := event.NewBus()
 	jwtMiddleware := middleware.NewJWTMiddleware(cfg)
 
-	// repos := buildRepositories(pgxPool)
+	repos := buildRepositories(pgxPool)
 	// useCases := buildUseCases(repos, bus)
 	// handlers := buildHandlers(useCases, repos, bus, jwtMiddleware)
-	handlers := buildHandlers(jwtMiddleware)
+	handlers := buildHandlers(repos, jwtMiddleware)
 
 	r := router.SetupRouter(cfg, jwtMiddleware, handlers)
 
