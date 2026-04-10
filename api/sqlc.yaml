@@ -3,9 +3,9 @@ version: "2"
 sql:
   - engine: "postgresql"
     schema:
-      - "schema.sql"
+      - "db/schema.sql"
     queries:
-      - "queries/*.sql"
+      - "db/queries/*.sql"
     gen:
       go:
         package: "db"

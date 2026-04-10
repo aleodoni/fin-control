@@ -15,7 +15,7 @@ ENV_FILE=.env
 # Load .env and generate DB_URL
 # ============================================================
 define load_env
-set -a && . ./$(ENV_FILE) && set +a && \
+set -a && . ./api/$(ENV_FILE) && set +a && \
 DB_URL="postgres://$$DBUSER:$$DBPASSWORD@$$DBHOST:$$DBPORT/$$DBNAME?sslmode=$${DBSSLMODE:-disable}"
 endef
 
@@ -34,6 +34,20 @@ migrate-create:
 	@echo "→ Creating migration: $(name)"
 	migrate create -ext sql -dir api/db/migrations -seq $(name)
 
+.PHONY: migrate
+migrate:
+	@echo "→ Running migrations"
+	@$(load_env) && migrate -path api/db/migrations -database "$$DB_URL" up
+
 .PHONY: generate
 generate:
 	cd api && sqlc generate -f db/sqlc.yaml
+
+.PHONY: seed
+seed:
+	@echo "→ Running seeds"
+	@$(load_env) && \
+	for f in api/db/seeds/*.sql; do \
+		echo "Running $$f"; \
+		psql "$$DB_URL" -f $$f; \
+	done
